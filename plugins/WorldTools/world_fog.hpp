@@ -18,7 +18,7 @@ struct Fog final {
         const CabbirdMethodInfoV1* method{};
         std::uintptr_t original{};
     };
-    const CabbirdUnityMethodHookServiceV2* hooks{};
+    const CabbirdUnityMethodHookServiceV1* hooks{};
     native::Cache* cache{};
     std::array<Entry, 3> entries;
     std::atomic_bool enabled{};

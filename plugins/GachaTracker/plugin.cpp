@@ -16,7 +16,6 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
-#include <cstddef>
 #include <cstdint>
 #include <deque>
 #include <filesystem>
@@ -45,8 +44,6 @@ using sdk::StringView;
 using sdk::Succeeded;
 
 constexpr std::string_view kId = "sakuya.gacha-tracker";
-constexpr auto kRequiredUiSize = offsetof(CabbirdUiServiceV1, button_selected)
-    + sizeof(decltype(CabbirdUiServiceV1::button_selected));
 constexpr std::string_view kSettingsId = "gacha-tracker-settings";
 constexpr std::size_t kPageRows = 100;   // history rows drawn per page of the window
 
@@ -740,7 +737,7 @@ void DrawType(Context& c, const CabbirdUiServiceV1* ui, const View& view, std::u
 void CABBIRD_CALL Draw(void* raw, const CabbirdUiServiceV1* ui) noexcept {
     auto& c = *static_cast<Context*>(raw);
     try {
-        if (!ui || ui->struct_size < kRequiredUiSize || !c.window.id) return;
+        if (!ui || ui->struct_size < sizeof(*ui) || !c.window.id) return;
         const automation::WindowFrame frame(c.windows, c.window);
         if (!frame) return;
         c.seenAt.store(GetTickCount64());
@@ -878,7 +875,7 @@ CabbirdStatusV1 CABBIRD_CALL Load(const CabbirdHostApiV1* host, void** output) n
         auto c = std::make_unique<Context>();
         c->text = sdk::Localizer(host);
         c->core = Query<CabbirdCoreServiceV1>(host, CABBIRD_CORE_SERVICE_V1_ID);
-        const auto* ui = sdk::Host(host).Query<CabbirdUiServiceV1>(CABBIRD_UI_SERVICE_V1_ID).get();
+        const auto* ui = Query<CabbirdUiServiceV1>(host, CABBIRD_UI_SERVICE_V1_ID);
         c->windows = Query<CabbirdWindowServiceV1>(host, CABBIRD_WINDOW_SERVICE_V1_ID);
         const auto extended = sdk::Host(host).Query<CabbirdIl2CppServiceV2>(CABBIRD_IL2CPP_SERVICE_V2_ID, 2);
         c->il2cpp = extended && extended->struct_size >= sizeof(*extended.get()) ? extended.get() : nullptr;
@@ -886,8 +883,7 @@ CabbirdStatusV1 CABBIRD_CALL Load(const CabbirdHostApiV1* host, void** output) n
         c->scheduler = Query<CabbirdSchedulerServiceV1>(host, CABBIRD_SCHEDULER_SERVICE_V1_ID);
         const auto* state = Query<CabbirdPluginStateServiceV1>(host, CABBIRD_PLUGIN_STATE_SERVICE_V1_ID);
         if (!c->core || !c->core->log || !c->core->plugin_directory ||
-            !ui || ui->struct_size < kRequiredUiSize ||
-            !ui->button || !ui->button_enabled || !ui->button_selected || !ui->checkbox || !ui->slider_float ||
+            !ui || !ui->button || !ui->button_enabled || !ui->button_selected || !ui->checkbox || !ui->slider_float ||
             !ui->text || !ui->text_wrapped || !ui->same_line || !ui->separator ||
             !ui->begin_child || !ui->end_child || !ui->begin_table || !ui->table_next_row || !ui->table_next_column || !ui->end_table ||
             !ui->begin_tab_bar || !ui->end_tab_bar || !ui->begin_tab_item || !ui->end_tab_item ||

@@ -42,7 +42,7 @@
     },
     {
       "id": "cabbird.interop.hook",
-      "minVersion": 2
+      "minVersion": 1
     },
     {
       "id": "cabbird.localization",

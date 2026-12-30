@@ -54,7 +54,7 @@
     },
     {
       "id": "cabbird.unity.method-hook",
-      "minVersion": 2
+      "minVersion": 1
     },
     {
       "id": "cabbird.game-lifecycle",

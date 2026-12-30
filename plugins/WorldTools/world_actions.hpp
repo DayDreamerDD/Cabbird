@@ -80,7 +80,7 @@ inline bool __fastcall FormationCheck(Object*, Object*, Object*, const CabbirdMe
 
 struct PortablePages {
     std::vector<CookRecord> cooking;
-    const CabbirdUnityMethodHookServiceV2* hooks{};
+    const CabbirdUnityMethodHookServiceV1* hooks{};
     native::Cache* cache{};
     CabbirdUnityMethodHookInfoV1 formation{sizeof(formation)};
     std::uintptr_t original_check{};
